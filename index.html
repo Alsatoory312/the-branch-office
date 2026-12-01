@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Branch Office · Branch &amp; Bound Explorer</title>
+<style>
+:root{color-scheme:light;--ink:#192b38;--muted:#536774;--line:#cedbdc;--teal:#006b60;--paper:#f3f7f6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:#102f36;color:white;border-bottom:4px solid #53c5aa}header>div,main{max-width:1450px;margin:auto;padding:24px clamp(16px,4vw,64px)}header>div{display:flex;align-items:center;gap:16px}header svg{flex:none}h1,h2,h3,p{margin:0}h1{font:normal clamp(28px,4vw,43px)/1.2 Georgia,serif}header p{color:#c4dfdc;margin-top:4px}h2{font-size:20px}h3{font-size:16px}main{display:grid;gap:18px}
+.model,.workspace,.inspect{background:white;border:1px solid var(--line);border-radius:12px}.model{display:flex;align-items:center;gap:clamp(20px,4vw,60px);padding:18px 24px;flex-wrap:wrap}.label,dt{font-size:14px;color:var(--muted)}.math{font:21px Georgia,serif}.model .math{margin-top:5px}.constraints{display:flex;gap:20px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:18px;align-items:start}.workspace,.inspect{overflow:hidden}.bar,.controls,.details{padding:17px 20px}.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.bar{border-bottom:1px solid var(--line)}.controls{border-top:1px solid var(--line)}.actions,.legend{display:flex;gap:7px;flex-wrap:wrap}.legend{font-size:13px;gap:12px;color:var(--muted)}.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--tone)}
+.branched{--tone:#226783}.integer{--tone:#007361}.bound,.infeasible{--tone:#986018}.pending{--tone:#74838d}
+button{font:inherit;cursor:pointer;border:1px solid #a9bdc1;border-radius:7px;background:white;color:var(--ink);padding:7px 12px}button:hover:enabled{background:#e8f3ef}button.primary{background:var(--teal);border-color:var(--teal);color:white}button.primary:hover:enabled{background:#00544d}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #167be0;outline-offset:2px}
+#viewport{height:clamp(300px,47vh,540px);overflow:auto;background-color:#f8fbfa;background-image:radial-gradient(#cddcd9 1px,transparent 1px);background-size:17px 17px}#tree{position:relative;margin:auto}#tree svg{position:absolute;inset:0;pointer-events:none}.node{position:absolute;width:142px;height:76px;text-align:left;border:1px solid #bccdce;border-left:4px solid var(--tone);background:#fff;padding:6px 10px;line-height:1.24;box-shadow:0 2px 5px #16313810}.node.selected{outline:2px solid var(--teal);outline-offset:2px}.node b,.node small{display:block}.node b{font-size:15px}.node small{font-size:13px;color:var(--tone);margin:2px 0}.node .val{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.details{display:grid;gap:14px}.tag{color:var(--tone);font-weight:650}.details dl{display:grid;gap:8px;margin:0}.details dd{margin:0;font-weight:600}.note{border-top:1px solid var(--line);padding-top:12px}.status{font-size:14px;color:var(--muted)}.summary{background:#e1eeea;border:1px solid #bcd6cf;border-radius:12px;padding:17px 22px;display:flex;align-items:center;gap:30px;flex-wrap:wrap}.summary dl{display:flex;gap:35px;flex-wrap:wrap;margin:0}.summary dd{margin:0;font-size:19px;font-weight:650}details{color:var(--muted)}summary{cursor:pointer;width:fit-content;color:var(--ink);font-weight:600}details p{max-width:850px;margin-top:7px}
+@media(max-width:880px){.layout{grid-template-columns:1fr}.details{grid-template-columns:1fr 1fr}.note{grid-column:1/-1}}@media(max-width:540px){main{padding:14px 10px}.model,.bar,.controls,.details,.summary{padding:14px}.constraints{gap:7px 14px}.model{gap:12px}.details{grid-template-columns:1fr}.summary,.summary dl{gap:14px}.summary h2{width:100%}.actions button{font-size:14px}}
+</style>
+<style>
+:root{--paper:#f8f7ee;--ink:#1d352a;--muted:#536551;--line:#c2c9b4;--teal:#264d35}
+body{font-family:"Trebuchet MS","Segoe UI",sans-serif}
+header{background:#173f31;color:#f7f5dc;border:0}main,header>div{max-width:1500px}
+header>div{justify-content:space-between;padding-top:26px;padding-bottom:27px;gap:24px}
+header h1{font:700 clamp(2.5rem,5vw,5.1rem)/.98 Georgia,serif;letter-spacing:-.055em}header h1 i{font-weight:400;color:#d7ed9f}
+header p{color:#e0e8cc}.mascot{display:flex;align-items:center;gap:14px;max-width:355px}.mascot svg{width:78px;height:88px}.mascot blockquote{margin:4px 0 0}.mascot b,.model b,.legend,.status,.summary dt{font-family:Consolas,monospace}.mascot b{color:#d7ed9f}
+.model{border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;padding:4px 0 16px}.model b{color:var(--muted);font-weight:400}.math{font-style:italic}.workspace,.inspect,.plot,.summary{border-radius:6px}.workspace,.inspect,.plot{border-color:#a9b7a0}
+.layout{grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:16px}.rail{display:grid;gap:16px}.plot{background:white;border:1px solid var(--line);overflow:hidden}
+.bar h2,.summary h2{font:600 1.5rem Georgia,serif;letter-spacing:-.035em}.bar{padding:13px 18px}.bar label{font-size:14px}
+.toolbar{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.toolbar label{display:inline-flex;align-items:center;gap:8px}.toolbar select{font:inherit;background:white;border:1px solid #95a48d;border-radius:5px;padding:5px 8px}
+input{accent-color:#2f613c}.summary{background:#e1ebc9;padding:12px 18px;justify-content:space-between}.summary dl{gap:clamp(20px,5vw,90px)}.summary dd{font-family:Georgia,serif;font-size:24px}.summary h2{color:#33562d}
+#viewport{background-color:#f3f5e9;background-image:linear-gradient(#dce2d34d 1px,transparent 1px),linear-gradient(90deg,#dce2d34d 1px,transparent 1px);background-size:18px 18px;height:clamp(340px,49vh,540px)}
+.node{border-radius:5px;box-shadow:2px 3px 0 #c3ceba}.node.selected{outline-color:#314e2c;background:#f5fadf}.node.pending{border-style:dashed}.controls{padding:12px 15px}.actions button{border-color:#a3b497}.actions button.primary{background:#304e2a}
+.plot svg{display:block;width:100%;max-height:236px}.plot .legend{padding:0 18px 12px}.plot .legend span:first-child{--tone:#a4c779}.plot .legend span:nth-child(2){--tone:#325a39}.plot .legend span:nth-child(3){--tone:#ba511e}.details{gap:9px}.details dl{display:flex;flex-wrap:wrap;gap:8px 20px}.details dl>div:first-child{width:100%}.note{font-size:15px}.scrub{display:flex;align-items:center;gap:10px;padding:0 16px 12px;font-size:14px;color:var(--muted)}.scrub input{flex:1;min-width:50px}.plot text{stroke:none;font:12px Consolas,monospace;fill:#3c5140}
+@media(max-width:880px){.layout{grid-template-columns:1fr}.rail{grid-template-columns:repeat(2,minmax(0,1fr))}.details{display:grid;grid-template-columns:1fr}.mascot{max-width:260px}}
+@media(max-width:620px){header>div{align-items:start;flex-direction:column;gap:15px}.mascot{max-width:none}.mascot svg{width:42px;height:48px}.mascot blockquote{font-size:14px;margin:0}.rail{grid-template-columns:1fr}.toolbar{gap:9px}.summary{gap:8px}.summary dt{font-size:12px}.summary dl{gap:16px}.bar h2{font-size:21px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><div><h1>The Branch <i>Office</i></h1><p>An interactive branch-and-bound explorer</p></div><div class="mascot" id="mascot"><svg viewBox="0 0 80 90" aria-hidden="true"><g stroke="#c8e899" stroke-width="3" fill="#b1d37a"><path d="M40 52Q43 32 39 22M40 35Q16 35 12 13Q36 12 40 35ZM40 27Q44 6 68 6Q65 25 40 27Z"/></g><path fill="#eaab73" stroke="#f7c79b" stroke-width="2" d="M15 47h51l-8 32q-18 9-35 0z"/><rect x="12" y="43" width="56" height="10" rx="3" fill="#f7c79b"/><g fill="#213c2d"><circle cx="32" cy="61" r="3"/><circle cx="50" cy="61" r="3"/></g><path d="M37 68q4 5 9-1" fill="none" stroke="#213c2d" stroke-width="2"/></svg><div><b>Dr. Gard, branch manager</b><blockquote id="quip"></blockquote></div></div></div></header>
+<main>
+<section class="model" aria-label="Problem formulation"><div><b>Maximize</b><p class="math">z = 8x₁ + 11x₂</p></div><div><b>Subject to</b><div class="constraints math"><span>5x₁ + 7x₂ ≤ 40</span><span>4x₁ + 2x₂ ≤ 24</span><span>x₁, x₂ ∈ ℤ<sub>≥0</sub></span></div></div></section>
+<div class="toolbar"><label>Search strategy <select id="strategy"><option value="depth">Depth first</option><option value="breadth">Breadth first</option></select></label><label><input type="checkbox" id="humor" checked> Dr. Gard’s commentary</label></div>
+<div class="layout"><section class="workspace"><div class="bar"><h2>Search tree</h2><div class="legend"><span class="branched">Branched</span><span class="integer">Integer</span><span class="bound">Pruned</span><span class="pending">Pending</span></div></div>
+<div id="viewport" tabindex="0" aria-label="Scrollable search tree"><div id="tree"></div></div>
+<div class="controls"><span class="status" id="progress" aria-live="polite"></span><div class="actions"><button id="reset">Restart</button><button id="back">Back</button><button class="primary" id="next">Next step</button><button id="play">Auto-play</button><button id="finish">Run to end</button></div></div><label class="scrub">Timeline <input type="range" id="timeline" min="1" value="1"></label></section>
+<div class="rail"><section class="plot"><div class="bar"><h2>Feasible region</h2><span class="status" id="graphNode"></span></div><svg id="chart" viewBox="0 0 320 220" role="img"></svg><div class="legend"><span>Region</span><span>Integer points</span><span>LP optimum</span></div></section><aside class="inspect"><div class="bar"><h2>Node inspector</h2></div><div class="details" id="detail"></div></aside></div></div>
+<section class="summary" aria-live="polite"><h2 id="resultTitle">Search progress</h2><dl><div><dt>Best integer (x₁, x₂)</dt><dd id="best"></dd></div><div><dt>Objective z</dt><dd id="objective"></dd></div><div><dt>Explored nodes</dt><dd id="count"></dd></div></dl></section>
+<details><summary>How the search works</summary><p>Each step solves one linear programming (LP) relaxation, allowing real values for both variables. The solver intersects pairs of constraint boundaries and chooses the feasible corner with the highest objective. This value bounds what any integer solution in that node can achieve.</p><p>Depth first follows the lower branch as far as it can before returning to a sibling. Breadth first visits nodes one level at a time. Changing strategy starts a fresh run. It splits on the first fractional variable in the order x₁, x₂. An integer solution can improve the incumbent (the best integer solution found so far). An infeasible node or a node whose bound cannot beat the incumbent needs no further exploration. Select any visible node to inspect its constraints and decision.</p></details>
+</main>
+<script id="algorithm">
+"use strict";
+const EPS = 1e-8;
+// Every row represents a*x1 + b*x2 <= c, including nonnegativity.
+const base = [[5,7,40],[4,2,24],[-1,0,0],[0,-1,0]];
+const names = ["x₁","x₂"];
+function corners(rows) {
+  const points=[];
+  for (let i=0; i<rows.length; i++) {
+    const [a,b,c] = rows[i];
+    for (const [d,e,f] of rows.slice(i+1)) {
+      const det = a*e-b*d;
+      if (Math.abs(det)<EPS) continue;
+      const x = (c*e-b*f)/det, y = (a*f-c*d)/det;
+      if (!rows.every(([u,v,w]) => u*x+v*y<=w+EPS)) continue;
+      if (!points.some(p=>Math.abs(p[0]-x)<EPS && Math.abs(p[1]-y)<EPS)) points.push([x,y]);
+    }
+  }
+  return points;
+}
+function relaxation(rows) {
+  let best=null;
+  for(const point of corners(rows)){
+    const z=8*point[0]+11*point[1];
+    if(!best || z>best.z+EPS) best={point,z};
+  }
+  return best;
+}
+function search(strategy="depth") {
+  const nodes=[], visits=[];
+  let incumbent=null;
+  function make(parent, rule, row) {
+    const node={id:nodes.length,parent,rule,rows:parent?[...parent.rows,row]:base,children:[]};
+    nodes.push(node);
+    return node;
+  }
+  const root=make(null,"Root relaxation",null), stack=[root];
+  while (stack.length) {
+    const node=strategy==="breadth"?stack.shift():stack.pop();
+    node.before=incumbent;
+    node.lp=relaxation(node.rows);
+    const lp=node.lp;
+    if (!lp) node.state="infeasible";
+    else if (incumbent && lp.z<=incumbent.z+EPS) node.state="bound";
+    else {
+      const axis=lp.point.findIndex(v => Math.abs(v-Math.round(v))>EPS);
+      if (axis===-1) {
+        node.state="integer";
+        if (!incumbent || lp.z>incumbent.z+EPS) incumbent=lp;
+      } 
+      else {
+        node.state="branched";
+        const low=Math.floor(lp.point[axis]), high=low+1;
+        const left=make(node,names[axis]+" ≤ "+low,axis===0?[1,0,low]:[0,1,low]);
+        const right=make(node,names[axis]+" ≥ "+high,axis===0?[-1,0,-high]:[0,-1,-high]);
+        node.children=[left,right];
+        if(strategy==="breadth") stack.push(left,right);
+        else stack.push(right,left);
+      }
+    }
+    node.after=incumbent;
+    node.step=visits.push(node);
+  }
+  return {root,visits};
+}
+</script>
+<script>
+let {root,visits}=search();
+const $=id=>document.getElementById(id);
+const fmt=v=>Number(v.toFixed(4)).toString();
+const pair=lp=>"("+lp.point.map(fmt).join(", ")+")";
+const labels={pending:"Pending",branched:"Branched",integer:"Integer solution",bound:"Pruned by bound",infeasible:"Pruned · infeasible"};
+let step=1, timer=null;
+function drawGraph(node,lp) {
+  const X=x=>39+x*35, Y=y=>183-y*26;
+  const vertices=corners(node.rows);
+  const center=vertices.reduce((sum,[x,y])=>[sum[0]+x/vertices.length,sum[1]+y/vertices.length],[0,0]);
+  vertices.sort(([x,y],[u,v])=>Math.atan2(y-center[1],x-center[0])-Math.atan2(v-center[1],u-center[0]));
+  const points=vertices.map(([x,y])=>X(x)+","+Y(y)).join(" ");
+  let grid="",dots="";
+  for(let x=0;x<=7;x++){
+    grid+='<path d="M'+X(x)+' 20V183"/><text x="'+X(x)+'" y="201" text-anchor="middle">'+x+'</text>';
+    for(let y=0;y<=6;y++){
+      if(node.rows.every(([a,b,c])=>a*x+b*y<=c+EPS)) dots+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="3.2"><title>('+x+', '+y+') · z = '+(8*x+11*y)+'</title></circle>';
+    }
+  }
+  for(let y=0;y<=6;y++) grid+='<path d="M39 '+Y(y)+'H293"/><text x="26" y="'+(Y(y)+4)+'" text-anchor="end">'+y+'</text>';
+  const mark=lp?'<circle cx="'+X(lp.point[0])+'" cy="'+Y(lp.point[1])+'" r="6" stroke="#a74619" stroke-width="3" fill="white"><title>LP optimum '+pair(lp)+'</title></circle>':"";
+  $("graphNode").textContent="Node "+node.id;
+  $("chart").setAttribute("aria-label","Feasible region for node "+node.id+(lp?", LP optimum "+pair(lp):vertices.length?", awaiting LP solution":", empty region"));
+  $("chart").innerHTML='<g stroke="#dfe5d8">'+grid+'</g><polygon points="'+points+'" fill="#cde2a9" stroke="#729650" stroke-width="2"/><g fill="#325a39">'+dots+'</g>'+mark+'<text x="298" y="188">x₁</text><text x="23" y="17">x₂</text>'+(!vertices.length?'<text x="160" y="94" text-anchor="middle">Empty region</text>':"");
+}
+function inspect(node) {
+  const state=node.step<=step?node.state:"pending";
+  const path=[];
+  for(let n=node;n.parent;n=n.parent) path.unshift(n.rule);
+  let reason;
+  switch(state) {
+    case "branched":reason="The LP optimum is fractional. Split into "+node.children.map(n=>n.rule).join(" and ")+ " to cover all integer possibilities.";break;
+    case "integer":reason=node.after!==node.before?"Both coordinates are integers. This becomes the best known solution.":"Both coordinates are integers. The incumbent is at least as good.";break;
+    case "bound":reason="The upper bound "+fmt(node.lp.z)+" cannot improve the incumbent objective of "+fmt(node.before.z)+".";break;
+    case "infeasible":reason="No point satisfies all inherited constraints. This branch ends here.";break;
+    default:reason="This node is waiting for its LP relaxation to be solved.";
+  }
+  const lp=state==="pending"?null:node.lp;
+  drawGraph(node,lp);
+  $("detail").innerHTML='<div><h3>Node '+node.id+(node===root?' · Root':'')+'</h3><span class="tag '+state+'">'+labels[state]+'</span></div><dl><div><dt>Branch constraints</dt><dd>'+(path.join(" ∧ ")||"Original model")+'</dd></div><div><dt>LP solution (x₁, x₂)</dt><dd>'+(lp?pair(lp):state==="pending"?"Awaiting step":"Infeasible")+'</dd></div><div><dt>LP upper bound</dt><dd>'+(lp?fmt(lp.z):"—")+'</dd></div></dl><p class="note">'+reason+'</p>';
+  document.querySelectorAll(".node").forEach(b=>{const active=Number(b.dataset.id)===node.id;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",active)});
+}
+const officeLines={
+  branched:[
+    "The LP wants 4.8889 desks. Facilities has requested a second opinion.",
+    "I called a meeting to resolve the split. We now have two meetings.",
+    "That decimal asked me to round up. Nice try. Both branches get an interview.",
+    "The floor and the ceiling have submitted separate bids. Typical contractors.",
+    "Every time I draw an org chart, this department has twins.",
+    "Another fork. At this rate the break room can cancel its cutlery order."
+  ],
+  integer:[
+    "Whole numbers! I can finally put the office saw back in the cupboard.",
+    "A new high score. Please move the Employee of the Month frame one node over.",
+    "An improvement with no decimals attached. Payroll just sent a thank-you card.",
+    "Another record. I should have written the last one on the board in pencil."
+  ],
+  infeasible:[
+    "I booked a room that satisfies every constraint. The address field is still blank.",
+    "Attendance at this intersection is exactly zero. For once, the catering order was right."
+  ],
+  bound:[
+    "This branch asked for a raise. Its own upper bound testified against it.",
+    "Even the optimistic forecast loses. I admire the slide deck, though.",
+    "I gave this branch the benefit of the doubt. The doubt requested a transfer.",
+    "Its best possible score came in under the incumbent. Someone cancel the trophy engraving."
+  ]
+};
+function commentary(current) {
+  const occurrence=visits.slice(0,current.step).filter(n=>n.state===current.state).length;
+  return officeLines[current.state][occurrence-1];
+}
+function render() {
+  const positions=new Map(), edges=[];
+  let leaves=0, maxDepth=0;
+  function layout(n,depth) {
+    maxDepth=Math.max(maxDepth,depth);
+    let x;
+    if(n.step<=step && n.children.length) {
+      const children=n.children.map(c=>layout(c,depth+1));
+      x=(children[0]+children[1])/2;
+      n.children.forEach(c=>edges.push([n,c]));
+    } else x=88+162*leaves++;
+    positions.set(n,[x,22+118*depth]);
+    return x;
+  }
+  layout(root,0);
+  const tree=$("tree"), width=leaves*162+14, height=maxDepth*118+120;
+  tree.style.width=width+"px"; tree.style.height=height+"px";
+  const paths=edges.map(([p,c])=>{const [x,y]=positions.get(p),[a,b]=positions.get(c);return '<path d="M'+x+' '+(y+76)+' V'+(b-20)+' H'+a+' V'+b+'"/>'}).join("");
+  tree.innerHTML='<svg aria-hidden="true" width="'+width+'" height="'+height+'"><g stroke="#88a7a6" stroke-width="2" fill="none">'+paths+'</g></svg>';
+  for(const [n,[x,y]] of positions) {
+    const state=n.step<=step?n.state:"pending";
+    const b=document.createElement("button"); b.className="node "+state; b.dataset.id=n.id;
+    b.style.left=(x-71)+"px"; b.style.top=y+"px";
+    b.innerHTML='<b>'+n.rule+'</b><small>'+labels[state]+'</small><span class="val">#'+n.id+(state!=="pending"&&n.lp?' · z = '+fmt(n.lp.z):'')+'</span>';
+    b.onclick=()=>{pause();inspect(n)};tree.append(b);
+  }
+  const current=visits[step-1], done=step===visits.length;
+  $("quip").textContent=commentary(current);
+  if(done) pause();
+  $("timeline").max=visits.length;
+  $("timeline").value=step;
+  $("play").disabled=done;
+  $("progress").textContent="Step "+step+" of "+visits.length;
+  $("resultTitle").textContent=done?"Optimal solution":"Search progress";
+  $("best").textContent=current.after?pair(current.after):"None yet";
+  $("objective").textContent=current.after?fmt(current.after.z):"—";
+  $("count").textContent=step;
+  $("next").disabled=$("finish").disabled=done;
+  $("back").disabled=step===1;
+  inspect(current);
+  const b=tree.querySelector(".selected"), viewport=$("viewport");
+  viewport.scrollLeft=tree.offsetLeft-viewport.offsetLeft+b.offsetLeft-(viewport.clientWidth-b.offsetWidth)/2;
+  viewport.scrollTop=b.offsetTop-(viewport.clientHeight-b.offsetHeight)/2;
+}
+function pause(){clearInterval(timer);timer=null;$("play").textContent="Auto-play"}
+function go(value){pause();step=value;render()}
+$("reset").onclick=()=>go(1);
+$("back").onclick=()=>go(step-1);
+$("next").onclick=()=>go(step+1);
+$("finish").onclick=()=>go(visits.length);
+$("timeline").oninput=()=>go(Number($("timeline").value));
+$("strategy").onchange=()=>{({root,visits}=search($("strategy").value));go(1)};
+$("humor").onchange=()=>{$("mascot").hidden=!$("humor").checked};
+$("play").onclick=()=>{
+  if(timer!==null){pause();return}
+  $("play").textContent="Pause";
+  timer=setInterval(()=>{step++;render()},1200);
+};
+render();
+</script></body></html>
